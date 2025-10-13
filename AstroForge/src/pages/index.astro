@@ -1,0 +1,21 @@
+---
+import SectionAbout from '@/components/home/SectionAbout.astro'
+import SectionClients from '@/components/home/SectionClients.astro'
+import SectionServices from '@/components/home/SectionServices.astro'
+import Layout from '@/layouts/Layout.astro'
+---
+
+<Layout
+  title='Inicio'
+  titleHeader='Expertos en operaciones, mantenimiento y prevención en instalaciones de generación eléctrica'
+  subtitle='Soluciones Integrales de Operación y Mantenimiento Eléctrico'
+  useSlideshow={true}
+  isHome={true}
+>
+  <!-- Sección Bienvenida -->
+  <SectionAbout />
+  <!-- Sección Servicios -->
+  <SectionServices />
+  <!-- Sección Clientes -->
+  <SectionClients />
+</Layout>

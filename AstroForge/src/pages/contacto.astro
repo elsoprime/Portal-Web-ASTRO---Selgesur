@@ -1,0 +1,45 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import {wordpressApi} from '@/api/wordpress'
+import {ContactPageSchema, type ContactPageData} from '@/types'
+import SectionContructor from '@/components/Shared/SectionContructor.astro'
+import LocationMap from '@/components/contact/LocationMap.astro'
+import FormData from '@/components/contact/FormData.astro'
+
+/*
+  @description Usar el servicio de WordPress para obtener los datos con fallback
+  @author Esteban Soto Ojeda @elsoprimeDev
+*/
+let data: ContactPageData | null = null
+try {
+  const pageData = await wordpressApi.getContactPage()
+  data = ContactPageSchema.parse(pageData)
+  console.log('Datos de la página contacto cargados correctamente')
+} catch (error) {
+  console.error('Error al cargar la página contacto:', error)
+}
+
+
+---
+
+ { data ? (
+  <Layout
+    title={data.title.rendered}
+    subtitle={data.acf.subtitle}
+    bgImage={data.featured_images.full.url}
+  >
+    <!-- Bloque de la seccion Contacto -->
+    <div class="p-8 text-xl font-medium text-gray-500" set:html={data.content.rendered} />
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-8">
+      <FormData />
+      <LocationMap location={data.acf.location} />
+    </div>    
+
+  </Layout>
+ ) : (
+  <Layout title="Contacto" subtitle="Ponte en contacto con nosotros" bgImage="">
+    <SectionContructor content="" />
+  </Layout>
+
+ )
+}

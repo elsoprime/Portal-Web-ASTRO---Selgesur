@@ -1,0 +1,55 @@
+---
+// Importaciones necesarias
+import Layout from '@/layouts/Layout.astro'
+import Page404 from '@/components/UI/Page404.astro'
+import {AboutPageSchema, type AboutPageData} from '@/types/AbousSchema'
+import {wordpressApi} from '@/api/wordpress'
+
+/// Importar componentes
+import AboutSection from '@/components/about/AboutSection.astro'
+import MemberSection from '@/components/about/MemberSection.astro'
+import EmptyStateSection from '@/components/Shared/EmptyStateSection.astro'
+
+/*
+  @description Usar el servicio de WordPress para obtener los datos
+  @author Esteban Soto Ojeda @elsoprimeDev
+*/
+let data: AboutPageData | null = null
+try {
+  const pageData = await wordpressApi.getAboutPage()
+  data = AboutPageSchema.parse(pageData)
+  //  console.log('Datos de la página nosotros cargados:', data)
+} catch (error) {
+  console.error('Error al cargar la página nosotros:', error)
+  // Manejo de error - podrías redirigir o mostrar un mensaje
+  throw new Error('No se pudo cargar la información de la página')
+}
+
+---
+
+{ data ? (
+<!-- Usar el layout principal y pasar los datos obtenidos -->
+<Layout
+  title={data.title.rendered}
+  titleHeader={data.acf.title_header}
+  subtitle={data.acf.subtitle}
+  bgImage={data.featured_images.full.url}
+>
+  <!-- Bloque de la seccion Nosotros [Mision, Vision, Valores, Identidad y Propósito, Quienes Conforman Nuestro Equipo, Estructura Organizacional] -->
+  <AboutSection data={data} />
+  <!-- Bloque de la seccion estructura organizacional -->
+  <MemberSection data={data} />
+  
+</Layout>
+) : (
+  <Layout 
+    title="Nosotros" 
+    titleHeader="Información de Nosotros"
+    subtitle="No se pudo cargar la información de la página">
+    <EmptyStateSection 
+      title="Información no disponible" 
+      message="Lo sentimos, no pudimos cargar la información de la página en este momento. Por favor, inténtalo de nuevo más tarde." />
+  </Layout>
+) }
+  
+

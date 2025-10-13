@@ -1,0 +1,214 @@
+---
+import { Picture } from 'astro:assets'
+import { type ClientsPageData, type Client } from '@/types/ClientsSchema'
+import EmptyStateSection from '../Shared/EmptyStateSection.astro'
+import '@/styles/carousel.css'
+
+
+/**
+ * @description Componente de presentación para la sección de Clientes
+ * @author Esteban Soto Ojeda @elsoprimeDev
+ * @param data - Datos de la página de clientes obtenidos de WordPress API
+ */
+interface Props {
+  data: ClientsPageData | null  
+}
+
+const { data } = Astro.props
+---
+
+{ data ? (
+
+<!-- Lista de Tarjetas de Clientes -->
+<section class='container mx-auto px-4 lg:px-20 py-12'>
+  <div class='text-center mb-16'>   
+    <h2 class='text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-br from-sky-900 via-blue-600 to-sky-400 bg-clip-text text-transparent animate-slide-in-top'>
+      {data.acf?.subtitle|| 'Nuestros Clientes'}
+    </h2>
+    <div class='text-xl text-gray-700 font-light'
+       set:html={data.content?.rendered || 'Conoce a algunos de nuestros clientes destacados y cómo hemos contribuido a su éxito en el sector energético.'}/>   
+  </div>
+
+  <!-- Grid de clientes -->
+  <div class='grid grid-cols-1 md:grid-col gap-4 mb-16'>
+      {
+      data.acf?.section_block.map((client: Client, i: number) => (
+      
+  <div class="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-0 items-center bg-white border-1 border-gray-50 rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-300"
+        data-aos={i % 2 === 0 ? 'zoom-in' : 'zoom-out'}
+        data-aos-delay={`${i * 100}`}
+        data-aos-duration="800"        
+  >
+     <!-- Logo y descripción del cliente -->
+     <div class="flex flex-col order-2 lg:order-none h-auto lg:h-[500px] items-center rounded-l-2xl">
+        <div class="w-64 h-64 flex-shrink-0 mr-6">
+          {client.logo ? (
+            <Picture
+              src={client.logo}
+              alt={`Logo de ${client.title}`}
+              class="w-full h-full object-contain"
+              sizes="(max-width: 768px) 96px, 96px"
+              width={120}
+              height={120}
+              loading="lazy"
+              formats={['avif', 'webp', 'jpeg']}
+            />
+          ) : (
+            <div class="w-full h-full bg-gray-200 rounded-lg flex items-center justify-center">
+              <span class="text-gray-500 text-xs">Logo</span>
+            </div>
+          )}
+        </div>
+        <div class="text-center pb-8">
+          <h3 class="p-4 text-3xl font-semibold text-gray-800">{client.title}</h3>
+          <p class="p-4 text-xl text-gray-600">{client.description}</p>         
+        </div>        
+    </div>
+      <!-- Background Carousel -->
+     <div class="relative order-1 lg:order-none h-[250px] lg:h-[500px] rounded-t-2xl lg:rounded-t-none lg:rounded-r-2xl overflow-hidden group">
+          <div class='absolute inset-0 bg-gradient-to-br from-gray-500 via-gray-800 to-gray-900'>
+            {/** Image Carousel */ }
+            {client.background_card && client.background_card.length > 0 ? (
+              <div class={`carousel-container relative w-full h-full`} data-client-id={i}>
+                {/* Images */}
+                {client.background_card.map((image: string, imageIndex: number) => (
+                  <div 
+                    class={`carousel-slide absolute inset-0 transition-opacity duration-500 ${imageIndex === 0 ? 'opacity-40 z-10' : 'opacity-0 z-0'}`}
+                    data-slide-index={imageIndex}
+                  >
+                    <Picture 
+                      src={image} 
+                      alt={`Proyecto ${client.title} - Imagen ${imageIndex + 1}`}
+                      formats={['avif', 'webp', 'jpeg']}
+                      width={800}
+                      height={600}
+                      class='w-full h-full object-cover group-hover:opacity-60 transition-opacity duration-500'
+                      loading="lazy"
+                      sizes="(max-width: 768px) 100vw, 800px"
+                    />
+                  </div>
+                ))}
+                
+                {/* Navigation Arrows - Solo si hay más de 1 imagen */}
+                {client.background_card.length > 1 && (
+                  <>
+                    <button 
+                      class="carousel-prev absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center transition-all duration-300 z-20 opacity-0 group-hover:opacity-100"
+                      type="button"
+                      aria-label="Imagen anterior"
+                    >
+                      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                      </svg>
+                    </button>
+                    
+                    <button 
+                      class="carousel-next absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center transition-all duration-300 z-20 opacity-0 group-hover:opacity-100"
+                      type="button"
+                      aria-label="Siguiente imagen"
+                    >
+                      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                      </svg>
+                    </button>
+                  </>
+                )}
+                
+                {/* Indicators - Solo si hay más de 1 imagen */}
+                {client.background_card.length > 1 && (
+                  <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2 z-20">
+                    {client.background_card.map((_, imageIndex: number) => (
+                      <button 
+                        class={`carousel-indicator w-3 h-3 rounded-full transition-all duration-300 ${imageIndex === 0 ? 'bg-white' : 'bg-white/40 hover:bg-white/60'}`}
+                        type="button"
+                        data-slide-index={imageIndex}
+                        aria-label={`Ir a imagen ${imageIndex + 1}`}
+                        tabindex="0"
+                      ></button>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Gallery and Status Badges */}
+                <div class="carousel-badges">
+                  <span class="carousel-badge carousel-badge-gallery">
+                    Galería
+                  </span>
+                  {client.status === 'active' && (
+                    <span class="carousel-badge carousel-badge-status">
+                      <div class="carousel-badge-indicator carousel-pulse"></div>
+                      Proyecto en curso
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div class='w-full h-full bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900'></div>
+            )}
+          </div>
+     </div>
+  </div>
+      ))}
+  </div>
+
+  <!-- Estadísticas opcional -->
+  <div class='bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100'>
+    <div class='grid grid-cols-2 md:grid-cols-4 gap-8 text-center'>
+      <div class='group'>
+        <div class='text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform duration-200'>
+          15+
+        </div>
+        <div class='text-sm text-gray-600 font-medium'>Años de experiencia</div>
+      </div>
+      <div class='group'>
+        <div class='text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform duration-200'>
+          250+
+        </div>
+        <div class='text-sm text-gray-600 font-medium'>Proyectos completados</div>
+      </div>
+      <div class='group'>
+        <div class='text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform duration-200'>
+          50+
+        </div>
+        <div class='text-sm text-gray-600 font-medium'>Clientes activos</div>
+      </div>
+      <div class='group'>
+        <div class='text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform duration-200'>
+          98%
+        </div>
+        <div class='text-sm text-gray-600 font-medium'>Satisfacción</div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Fin Lista de Tarjetas de Clientes -->
+    ) : ( 
+     <EmptyStateSection />
+    )
+}
+
+<script>
+import { autoInitCarousels } from '@/utils/carousel';
+
+// Funcción para inicializar carruseles de forma segura
+function initCarouselsWhenReady() {
+  // Verificar que existen elementos carousel antes de inicializar
+  const carouselContainers = document.querySelectorAll('.carousel-container');
+  
+  if (carouselContainers.length > 0) {
+    autoInitCarousels('.carousel-container', {
+      autoplay: false,
+      autoplaySpeed: 5000,
+      pauseOnHover: true,
+      enableKeyboard: true,
+      enableTouch: true
+    });
+  }
+}
+
+// Inicializar cuando el script se ejecute
+initCarouselsWhenReady();
+
+// También escuchar eventos de navegación por si el componente se recarga
+document.addEventListener('astro:page-load', initCarouselsWhenReady);
+</script>

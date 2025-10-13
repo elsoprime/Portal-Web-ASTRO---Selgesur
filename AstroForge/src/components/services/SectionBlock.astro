@@ -1,0 +1,42 @@
+---
+import {Picture, inferRemoteSize} from 'astro:assets'
+import type {ServicesPageData} from '@/types/ServicesSchema'
+import EmptyStateSection from '../Shared/EmptyStateSection.astro'
+import ServiceCard from './ServiceCard.astro'
+import ActivitiesBlock from './ActivitiesBlock.astro'
+
+interface Props {
+  data: ServicesPageData | null
+}
+
+const {data} = Astro.props
+---
+
+{ data ? (
+
+  <section class='px-8'>
+  <!-- Sección de Título y Descripción -->
+  <div class='border-b-1 border-amber-600/40'>
+    <!-- Main Content -->
+    <h2
+      class='text-3xl lg:text-5xl
+       text-amber-400 font-black 
+       text-center mb-10 animate-slide-in-top'> 
+       Conoce más sobre nuestros servicios      
+    </h2>    
+  </div>
+  <!-- Servicios Destacados -->
+   <ServiceCard data={data} />
+   <!-- Fin de Servicios Destacados -->
+   <ActivitiesBlock data={data} />
+</section>
+
+) : (
+  <!-- Estado sin datos - Diseño profesional -->
+  <EmptyStateSection 
+    title="No hay datos disponibles"
+    description="Actualmente no hay actividades para mostrar. Por favor, vuelva más tarde."
+    variant="empty"
+  />
+)}
+

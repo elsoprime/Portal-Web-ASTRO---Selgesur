@@ -1,0 +1,424 @@
+@import 'tailwindcss';
+@import 'aos/dist/aos.css';
+@plugin "@midudev/tailwind-animations";
+
+@theme {
+  --default-font-family: 'Outfit', sans-serif;
+}
+
+@utility service-icon {
+  content: '';
+  background-image: url('../assets/icons/flash.png');
+  background-size: var(--icon-size);
+  background-position: center;
+  background-repeat: no-repeat;
+  width: 10rem;
+  height: 10rem;
+  display: block;
+  margin-inline: auto;
+}
+
+@utility about-icon {
+  content: '';
+  background-image: url('../assets/astro.svg');
+  background-size: var(--icon-size);
+  background-position: center;
+  background-repeat: no-repeat;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: block;
+  margin-inline: auto;
+}
+
+@utility mission-icon {
+  content: '';
+  background-image: url('../assets/icons/Mission.svg');
+  background-size: var(--icon-size);
+  background-position: center;
+  background-repeat: no-repeat;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: block;
+  margin-inline: auto;
+}
+
+@utility vision-icon {
+  content: '';
+  background-image: url('../assets/icons/Vision.svg');
+  background-size: var(--icon-size);
+  background-position: center;
+  background-repeat: no-repeat;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: block;
+  margin-inline: auto;
+}
+
+@utility font-secondary {
+  --font-mono: 'PT Sans', sans-serif;
+}
+
+/* Animación de entrada usando CSS puro */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Conexiones adicionales para desktop usando pseudo-elementos */
+@media (min-width: 1024px) {
+  .hierarchy-connections:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: -3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 2rem;
+    background: linear-gradient(to bottom, #60a5fa, #93c5fd);
+    border-radius: 2px;
+    z-index: 10;
+  }
+}
+
+/* Z-index utilities que Tailwind no incluye por defecto */
+.z-1 {
+  z-index: 1;
+}
+.z-5 {
+  z-index: 5;
+}
+.z-10 {
+  z-index: 10;
+}
+.z-20 {
+  z-index: 20;
+}
+
+/*
+   Efectos y optimizaciones para el slideshow de fondo   
+*/
+
+/* Keyframe para zoom progresivo sutil como video */
+@keyframes slowZoom {
+  0% {
+    transform: scale(1) translateZ(0);
+  }
+  100% {
+    transform: scale(1.05) translateZ(0);
+  }
+}
+
+/* Keyframes para zoom alternado entre slides */
+@keyframes zoomOut {
+  0% {
+    transform: scale(1.02) translateZ(0);
+  }
+  100% {
+    transform: scale(1) translateZ(0);
+  }
+}
+
+@keyframes zoomIn {
+  0% {
+    transform: scale(1) translateZ(0);
+  }
+  100% {
+    transform: scale(1.02) translateZ(0);
+  }
+}
+
+.slideshow-bg {
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 1.8s cubic-bezier(0.25, 0.1, 0.25, 1),
+    transform 1.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.slideshow-bg:first-child {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+}
+
+/* Sobrescribir comportamiento del primer slide cuando NO está activo */
+.slideshow-bg:first-child:not(.active):not(.exiting) {
+  opacity: 0 !important;
+  z-index: 0 !important;
+  transform: scale(1.02) !important;
+}
+
+.slideshow-bg.active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 3;
+}
+
+.slideshow-bg.exiting {
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity 1.8s cubic-bezier(0.25, 0.1, 0.25, 1),
+    transform 1.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+  z-index: 2;
+}
+
+/* Asegurar que slides no activos estén completamente ocultos */
+.slideshow-bg:not(.active):not(:first-child):not(.exiting) {
+  opacity: 0;
+  z-index: 0;
+}
+
+/* Optimización para imágenes con zoom progresivo */
+.slideshow-bg picture,
+.slideshow-bg img {
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.slideshow-bg.active picture,
+.slideshow-bg.active img {
+  transform-origin: center center;
+}
+
+/* Alternación de zoom - slides pares (zoom out) */
+.slideshow-bg.active:nth-child(odd) picture,
+.slideshow-bg.active:nth-child(odd) img {
+  animation: zoomOut 5s ease-out forwards;
+}
+
+/* Alternación de zoom - slides impares (zoom in) */
+.slideshow-bg.active:nth-child(even) picture,
+.slideshow-bg.active:nth-child(even) img {
+  animation: zoomIn 5s ease-out forwards;
+}
+
+.slideshow-bg:not(.active) picture,
+.slideshow-bg:not(.active) img {
+  transform: scale(1.02) translateZ(0);
+}
+
+/* Prevenir layout shift */
+.slideshow-bg::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: #1f2937; /* Color de placeholder */
+  position: absolute;
+  z-index: -1;
+}
+
+/* Optimización para dispositivos móviles */
+@media (max-width: 768px) {
+  .slideshow-bg {
+    transform: scale(1.02);
+    transition: opacity 1.8s cubic-bezier(0.25, 0.1, 0.25, 1),
+      transform 1.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  .slideshow-bg:first-child {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .slideshow-bg.active {
+    transform: scale(1);
+  }
+
+  .slideshow-bg.exiting {
+    transform: scale(0.98);
+  }
+
+  /* Asegurar 100% de altura en móviles con zoom progresivo */
+  .slideshow-bg picture,
+  .slideshow-bg img {
+    min-height: 100%;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 1s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  .slideshow-bg.active picture,
+  .slideshow-bg.active img {
+    transform-origin: center center;
+  }
+
+  /* Alternación de zoom en móviles - slides pares (zoom out) */
+  .slideshow-bg.active:nth-child(odd) picture,
+  .slideshow-bg.active:nth-child(odd) img {
+    animation: zoomOut 6s ease-out forwards;
+  }
+
+  /* Alternación de zoom en móviles - slides impares (zoom in) */
+  .slideshow-bg.active:nth-child(even) picture,
+  .slideshow-bg.active:nth-child(even) img {
+    animation: zoomIn 6s ease-out forwards;
+  }
+
+  .slideshow-bg:not(.active) picture,
+  .slideshow-bg:not(.active) img {
+    transform: scale(1.01);
+  }
+}
+
+/* Optimización específica para el Header en móviles */
+@media (max-width: 640px) {
+  header .slideshow-bg picture,
+  header .slideshow-bg img,
+  header [data-slide-index] picture,
+  header [data-slide-index] img {
+    min-height: 50vh;
+    height: 50vh;
+    object-fit: cover;
+    object-position: center center;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  header .slideshow-bg picture,
+  header .slideshow-bg img,
+  header [data-slide-index] picture,
+  header [data-slide-index] img {
+    min-height: 60vh;
+    height: 60vh;
+  }
+}
+
+@media (min-width: 769px) {
+  header .slideshow-bg picture,
+  header .slideshow-bg img,
+  header [data-slide-index] picture,
+  header [data-slide-index] img {
+    min-height: 70vh;
+    height: 70vh;
+  }
+}
+
+/* Efectos adicionales de entrada */
+@keyframes slideInFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(100%) scale(1.05) rotateY(15deg);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(20%) scale(1.02) rotateY(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1) rotateY(0);
+  }
+}
+
+@keyframes slideOutToLeft {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1) rotateY(0);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(-20%) scale(0.98) rotateY(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%) scale(0.95) rotateY(-15deg);
+  }
+}
+
+/* Versión animada opcional */
+.slideshow-bg.enhanced-animation {
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+.slideshow-bg.enhanced-animation.active {
+  animation-name: slideInFromRight;
+}
+
+.slideshow-bg.enhanced-animation.exiting {
+  animation-name: slideOutToLeft;
+  animation-duration: 1.2s;
+}
+
+/* ScrollTop Button Animations
+    - Spin Right and Spin Left
+*/
+@keyframes spin-right {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-left {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+@utility animate-spin-right {
+  animation: spin-right 1s linear infinite;
+}
+
+@utility animate-spin-left {
+  animation: spin-left 1s linear infinite;
+}
+
+/* ScrollTop Button Styles */
+.scroll-top-button {
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scroll-top-button:hover {
+  transform: translateY(-2px);
+}
+
+.scroll-top-button:active {
+  transform: translateY(0px);
+}
+
+/** Logotipo adjustments */
+/* Centering the logo without flexbox to avoid layout shifts */
+.logo-container {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.logo-container:hover {
+  cursor: pointer;
+}
+/* Responsive sizing handled directly in the component */
+/* End of Logotipo adjustments */

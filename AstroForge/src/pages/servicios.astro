@@ -1,0 +1,31 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import {ServicesPageSchema, type ServicesPageData} from '@/types/ServicesSchema'
+import {wordpressApi} from '@/api/wordpress'
+import SectionBlock from '@/components/services/SectionBlock.astro'
+import ServiceCard from '@/components/services/ServiceCard.astro'
+/*
+  @description Usar el servicio de WordPress para obtener los datos
+  @author Esteban Soto Ojeda @elsoprimeDev
+*/
+let data: ServicesPageData | null = null
+try {
+  const pageData = await wordpressApi.getServicesPage()
+  data = ServicesPageSchema.parse(pageData)
+  //  console.log('Datos de la página servicios cargados:', data)
+} catch (error) {
+  console.error('Error al cargar la página servicios:', error)
+  // Manejo de error - podrías redirigir o mostrar un mensaje
+  throw new Error('No se pudo cargar la información de la página')
+}
+---
+
+<Layout
+  title={data.title.rendered}
+  titleHeader={data.acf.title_header}
+  subtitle={data.acf.subtitle}
+  bgImage={data.featured_images.full.url}
+>
+  <!-- Sección de Servicios -->
+  <SectionBlock data={data} />
+</Layout>

@@ -1,0 +1,40 @@
+---
+// src/components/AOS.astro
+---
+
+<script>
+  import AOS from 'aos'
+
+  function initAOS() {
+    AOS.init({
+      duration: 800,
+      once: true,
+      offset: 100,
+      easing: 'ease-in-out',
+      delay: 100,
+      disable: false,
+      startEvent: 'DOMContentLoaded',
+      initClassName: 'aos-init',
+      animatedClassName: 'aos-animate',
+      useClassNames: false,
+      disableMutationObserver: false,
+      debounceDelay: 50,
+      throttleDelay: 99
+    })
+  }
+
+  // Inicializar en carga de página
+  document.addEventListener('astro:page-load', initAOS)
+
+  // Refrescar después de transiciones
+  document.addEventListener('astro:after-swap', () => {
+    AOS.refresh()
+  })
+
+  // Inicializar inmediatamente si el DOM ya está listo
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAOS)
+  } else {
+    initAOS()
+  }
+</script>

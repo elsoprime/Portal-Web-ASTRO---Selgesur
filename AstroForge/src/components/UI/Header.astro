@@ -1,0 +1,73 @@
+---
+// src/components/Header/Header.astro
+import MainNav from './MainNav.astro'
+import Logotipo from '@/components/Shared/Logotipo.astro'
+import Background from '../Shared/Background.astro'
+
+interface Props {
+  titleHeader: string // Título en el header (obligatorio)
+  subtitle?: string // Subtítulo opcional
+  bgImage?: string // Imagen individual opcional
+  useSlideshow?: boolean // Flag para usar slideshow
+  overlayOpacity?: number // Opacidad del overlay (0-100)
+  isHome?: boolean // Indica si es la página de inicio
+}
+
+const {
+  titleHeader,
+  subtitle,
+  bgImage,
+  useSlideshow = false,
+  overlayOpacity = 70,
+  isHome = false
+} = Astro.props
+---
+
+<header
+  class={`relative flex items-center justify-center overflow-hidden ${
+    isHome ? 'min-h-[50vh]' : 'min-h-[60vh] md:min-h-[60vh] lg:min-h-[60vh]'
+  }`}
+>
+  <!-- Fondos optimizados según tipo -->
+  <Background
+    titleHeader={titleHeader}
+    subtitle={subtitle}
+    bgImage={bgImage}
+    useSlideshow={useSlideshow}
+    overlayOpacity={overlayOpacity}
+  />
+  <!-- Logo y navegación -->
+  <div class='relative max:w-7xl lg:w-full mx-auto py-5 z-20 px-0 lg:px-20'>
+    <div class='flex flex-col items-center lg:flex-row lg:justify-between'>
+      <!-- Logotipo Empresa -->
+      <Logotipo />
+      <!-- Navegación Principal -->
+      <MainNav />
+    </div>
+
+    <!-- Subtítulo -->
+    <div
+      class='flex justify-center mt-10 mb-20 max-w-7xl mx-auto animate-blurred-fade-in animate-duration-1000 animate-ease-out'
+    >
+      <h1
+        class='text-2xl md:text-3xl lg:text-5xl text-center p-6 font-secondary font-medium
+             relative'
+        data-text={titleHeader}
+      >
+        <!-- Texto sombra -->
+        <span
+          class='absolute top-6 left-6 right-6 bottom-6 text-black/20 translate-x-1 translate-y-1 font-secondary font-medium text-2xl md:text-3xl lg:text-5xl text-center pointer-events-none'
+          aria-hidden='true'
+        >
+          {titleHeader}
+        </span>
+        <!-- Texto principal con gradiente -->
+        <span
+          class='relative z-10 bg-gradient-to-r from-orange-500 via-white to-sky-500 bg-clip-text text-transparent'
+        >
+          {titleHeader}
+        </span>
+      </h1>
+    </div>
+  </div>
+</header>

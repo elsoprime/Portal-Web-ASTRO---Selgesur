@@ -1,0 +1,114 @@
+---
+import {ClientRouter} from 'astro:transitions'
+import '@/styles/global.css'
+import Header from '@/components/UI/Header.astro'
+import Footer from '@/components/UI/Footer.astro'
+import ScrollTop from '@/components/Shared/ScrollTop.astro'
+import Hero from '@/components/UI/Hero.astro'
+
+interface Props {
+  title: string
+  titleHeader: string // Título en el header
+  subtitle: string // Subtítulo o descripción corta
+  bgImage?: string // Imagen de fondo opcional
+  useSlideshow?: boolean // Usar slideshow de imágenes
+  mainStyle?: string // Estilos personalizados para el main
+  isHome?: boolean // Identificar página de inicio
+  overlayOpacity?: number // Opacidad del overlay (0-100)
+}
+
+const {
+  title,
+  titleHeader,
+  subtitle,
+  bgImage,
+  useSlideshow = false,
+  mainStyle,
+  isHome = false,
+  overlayOpacity = 60
+} = Astro.props
+
+// SEO Meta Tags
+const metaDescription = subtitle || 'Descripción de tu sitio web'
+---
+
+<!doctype html>
+<html lang='es'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta http-equiv='X-UA-Compatible' content='IE=edge' />
+    <!-- Compatibilidad con IE -->
+    <meta name='description' content={metaDescription} />
+    <!-- Preload crítico del logo -->
+    <link
+      rel='preload'
+      as='image'
+      href='/selgesur-icon.svg'
+      type='image/svg+xml'
+    />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <meta
+      name='description'
+      content='Sitio web oficial de Selgesur, expertos en soluciones de gestión y servicios empresariales.'
+    />
+    <title>Sitio Web Oficial: {title}</title>
+    <link rel='icon' type='image/png' href='/selgesur-icon.png' />
+    <link rel='preconnect' href='https://fonts.googleapis.com' />
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
+    <link
+      href='https://fonts.googleapis.com/css2?family=Advent+Pro:wght@800&family=Outfit:wght@100..900&family=PT+Sans:wght@400;700&display=swap'
+      rel='stylesheet'
+    />
+
+    <ClientRouter />
+  </head>
+  <body class='bg-gray-50'>
+    <!-- Header con imagen de fondo o slideshow -->
+    <Header
+      titleHeader={titleHeader}
+      subtitle={subtitle}
+      bgImage={bgImage}
+      useSlideshow={useSlideshow}
+      isHome={isHome}
+    />
+    <!-- Contenido principal -->
+    <Hero
+      title={title}
+      subtitle={subtitle}
+      isHome={isHome}
+      mainStyle=''
+      overlayOpacity={overlayOpacity}
+    >
+      <slot />
+    </Hero>
+
+    <Footer />
+    <ScrollTop />
+
+    <!-- ✅ Inicialización de AOS (cliente) -->
+    <script>
+      import AOS from 'aos'
+
+      // Inicializar AOS cuando el DOM esté listo
+      document.addEventListener('astro:page-load', () => {
+        AOS.init({
+          duration: 800,
+          once: false, // Animar solo una vez
+          offset: 100,
+          easing: 'ease-in-out',
+          delay: 100
+        })
+      })
+
+      // Refresh AOS después de transiciones de Astro
+      document.addEventListener('astro:after-swap', () => {
+        AOS.refresh()
+      })
+    </script>
+
+    <!-- Script para slideshow optimizado -->
+    <script>
+      import '@/utils/sliderBackground.ts'
+    </script>
+  </body>
+</html>

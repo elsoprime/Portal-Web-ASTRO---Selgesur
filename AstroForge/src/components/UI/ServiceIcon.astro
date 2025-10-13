@@ -1,0 +1,146 @@
+---
+/**
+ * Componente para mostrar un icono de servicio basado en el tipo proporcionado usando Lucide Icons.
+ * Acepta un prop 'type' que determina qué icono mostrar.
+ */
+
+import {
+  Zap,
+  Wrench,
+  Hammer,
+  Settings,
+  ShieldCheck,
+  Lightbulb,
+  BarChart3,
+  Settings as Tools,
+  Power,
+  Cpu,
+  Wifi,
+  Camera,
+  Flame,
+  Truck,
+  Clock,
+  Users,
+  Award,
+  Building,
+  Factory,
+  Sun,
+  Wind,
+  Battery,
+  Globe,
+  CheckCircle,
+  AlertTriangle
+} from '@lucide/astro'
+
+interface Props {
+  type: string
+  className?: string
+  iconSize?: number
+}
+
+const {type, className = 'w-8 h-8 text-white', iconSize = 32} = Astro.props
+
+// Definir el tipo para las claves de iconos
+type IconType =
+  | 'lightning'
+  | 'wrench'
+  | 'hammer'
+  | 'cog'
+  | 'shield-check'
+  | 'lightbulb'
+  | 'chart-bar'
+  | 'tools'
+  | 'power'
+  | 'cpu'
+  | 'wifi'
+  | 'camera'
+  | 'fire'
+  | 'truck'
+  | 'clock'
+  | 'users'
+  | 'certificate'
+  | 'building'
+  | 'industry'
+  | 'solar'
+  | 'wind'
+  | 'battery'
+  | 'globe'
+  | 'check-circle'
+  | 'alert-triangle'
+
+// Mapear tipos de iconos a componentes de Lucide
+const iconComponents = {
+  lightning: Zap,
+  wrench: Wrench,
+  hammer: Hammer,
+  cog: Settings,
+  'shield-check': ShieldCheck,
+  lightbulb: Lightbulb,
+  'chart-bar': BarChart3,
+  tools: Tools,
+  power: Power,
+  cpu: Cpu,
+  wifi: Wifi,
+  camera: Camera,
+  fire: Flame,
+  truck: Truck,
+  clock: Clock,
+  users: Users,
+  certificate: Award,
+  building: Building,
+  industry: Factory,
+  solar: Sun,
+  wind: Wind,
+  battery: Battery,
+  globe: Globe,
+  'check-circle': CheckCircle,
+  'alert-triangle': AlertTriangle
+}
+
+// Función para obtener el componente de icono
+const getIconComponent = (iconType: string) => {
+  return iconComponents[iconType as IconType] || iconComponents.lightning
+}
+
+// Función para obtener el gradiente de color según el tipo de icono
+const getIconGradient = (iconType: string): string => {
+  const gradients: Record<IconType, string> = {
+    lightning: 'from-yellow-500 to-orange-500',
+    wrench: 'from-blue-600 to-blue-400',
+    hammer: 'from-gray-600 to-gray-400',
+    cog: 'from-purple-600 to-purple-400',
+    'shield-check': 'from-green-600 to-green-400',
+    lightbulb: 'from-amber-500 to-yellow-400',
+    'chart-bar': 'from-indigo-600 to-indigo-400',
+    tools: 'from-slate-600 to-slate-400',
+    power: 'from-red-600 to-red-400',
+    cpu: 'from-cyan-600 to-cyan-400',
+    wifi: 'from-blue-500 to-purple-500',
+    camera: 'from-pink-600 to-pink-400',
+    fire: 'from-red-500 to-orange-500',
+    truck: 'from-emerald-600 to-emerald-400',
+    clock: 'from-blue-600 to-indigo-400',
+    users: 'from-violet-600 to-violet-400',
+    certificate: 'from-amber-600 to-amber-400',
+    building: 'from-stone-600 to-stone-400',
+    industry: 'from-zinc-600 to-zinc-400',
+    solar: 'from-yellow-400 to-orange-400',
+    wind: 'from-sky-500 to-blue-400',
+    battery: 'from-green-500 to-emerald-400',
+    globe: 'from-blue-500 to-teal-400',
+    'check-circle': 'from-green-500 to-green-400',
+    'alert-triangle': 'from-amber-500 to-red-500'
+  }
+
+  return gradients[iconType as IconType] || 'from-blue-600 to-blue-400'
+}
+
+const IconComponent = getIconComponent(type)
+const gradientClass = getIconGradient(type)
+---
+
+<div
+  class={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r ${gradientClass} shadow-lg`}
+>
+  <IconComponent size={iconSize} class={className} />
+</div>

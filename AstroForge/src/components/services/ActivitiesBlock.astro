@@ -1,0 +1,82 @@
+---
+import type {ServicesPageData} from '@/types/ServicesSchema'
+import {
+  Building,
+  BellElectric,
+  Settings,
+  BarChart3,
+  FileText,
+  Eye,
+  Wrench
+} from '@lucide/astro'
+import EmptyStateSection from '../Shared/EmptyStateSection.astro'
+
+interface Props {
+  data: ServicesPageData | null
+}
+
+const {data} = Astro.props
+const activitie_blocks = data?.acf?.activities_section || []
+---
+
+{data ? (
+  <!-- Título de Actividades -->
+<div class='mt-20 mb-12'>
+  <h2
+    class='text-4xl font-bold text-center text-gray-800 mb-4'
+    data-aos='fade-up'
+    data-aos-duration='800'
+    data-aos-easing='ease-in-out'
+  >
+    Actividades Realizadas
+  </h2>
+</div>
+
+<!-- Grid de Actividades -->
+<div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16'>
+  {
+    activitie_blocks.map(async (activityBlock, i) => {
+      const {title, description} = activityBlock
+
+      // Array de componentes de iconos Lucide para cada actividad
+      const IconComponents = [
+        BellElectric, // Operación
+        BarChart3, // Lectura de Datos
+        Settings, // Mantenimientos Preventivos
+        Building, // Actividades de Distribución
+        FileText, // Lectura y Reparto de Boletas
+        Eye // Supervisión Técnica
+      ]
+
+      const IconComponent = IconComponents[i] || BellElectric
+
+      return (
+        <div
+          class='bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 p-8 text-center border border-gray-100 hover:border-blue-200 group'
+          data-aos={`${i % 2 === 0 ? 'fade-up' : 'fade-down'}`}
+        >
+          {/* Icono */}
+          <div class='w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-full flex items-center justify-center group-hover:from-blue-100 group-hover:to-blue-200 transition-all duration-300'>
+            <IconComponent class='w-8 h-8 text-blue-600 group-hover:text-blue-700 transition-colors duration-300' />
+          </div>
+
+          {/* Título */}
+          <h3 class='text-xl font-semibold mb-4 text-gray-800 group-hover:text-blue-600 transition-colors duration-300'>
+            {title}
+          </h3>
+
+          {/* Descripción */}
+          <p class='text-gray-600 text-sm leading-relaxed'>{description}</p>
+        </div>
+      )
+    })
+  }
+</div>
+) : (
+  <!-- Estado sin datos - Diseño profesional -->
+  <EmptyStateSection 
+    title="No hay datos disponibles"
+    description="Actualmente no hay actividades para mostrar. Por favor, vuelva más tarde."
+    variant="empty"
+  />
+)}

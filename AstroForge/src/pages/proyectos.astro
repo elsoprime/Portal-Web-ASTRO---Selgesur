@@ -1,0 +1,40 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import type {ProjectsPageData} from '@/types'
+import {ProjectsPageSchema} from '@/types'
+import SectionContructor from '@/components/Shared/SectionContructor.astro'
+import {wordpressApi} from '@/api/wordpress'
+
+let data: ProjectsPageData | null = null
+try {
+  const pageData = await wordpressApi.getProjectsPage()
+  data = ProjectsPageSchema.parse(pageData)
+  console.log('Datos de la página proyectos cargados correctamente')
+} catch (error) {
+  console.error('Error al cargar la página proyectos:', error)
+}
+---
+
+{ data ? (
+
+<Layout
+  title={data.title.rendered}
+  subtitle={data.acf.subtitle}
+  bgImage={data.featured_images.full.url}
+>
+  <!-- Main Content -->
+  <h2 class='text-5xl text-amber-400 font-black text-center mb-10'>
+    Conoce más
+    <span class='block text-4xl text-sky-500 font-bold py-4'
+      >{data.acf.section_title}
+    </span>
+  </h2>
+
+  <SectionContructor />
+</Layout>
+
+) : (
+  <Layout title="Proyectos" subtitle="Nuestros proyectos destacados" bgImage="">
+    <SectionContructor content="" />
+  </Layout>
+  )

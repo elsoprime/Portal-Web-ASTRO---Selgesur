@@ -1,0 +1,73 @@
+---
+import {footerContentData} from '@/data'
+import FooterBox from '@/components/Shared/FooterBox.astro'
+const {title, featured_images} = footerContentData.footer
+---
+
+<footer
+  class='relative w-full min-h-[600px] sm:min-h-[650px] lg:min-h-[700px] overflow-hidden'
+>
+  <!-- Imagen de fondo -->
+  <div class='absolute inset-0 z-0'>
+    <img
+      src={featured_images.footerBg}
+      alt='Footer Background'
+      class='w-full h-full object-cover object-center'
+      loading='lazy'
+      sizes='(max-width: 640px) 640px, (max-width: 1024px) 1024px, 1920px'
+    />
+  </div>
+
+  <!-- Overlay con gradiente mejorado -->
+  <div
+    class='absolute inset-0 z-10 bg-gradient-to-t from-slate-900/98 via-slate-800/92 to-slate-900/85'
+  >
+  </div>
+
+  <!-- Contenido del footer -->
+  <div
+    class='relative z-20 container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20'
+  >
+    <div
+      class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-12'
+    >
+      <FooterBox />
+    </div>
+    <!-- Línea divisoria -->
+    <div class='border-t border-gray-600/60 mt-12 sm:mt-16 pt-8'>
+      <div
+        class='flex flex-col lg:flex-row justify-between items-center space-y-6 lg:space-y-0 gap-4'
+      >
+        <!-- Copyright -->
+        <div class='text-center lg:text-left flex-1'>
+          <p class='text-sm sm:text-base text-gray-400'>
+            © {new Date().getFullYear()}
+            <span class='text-blue-400 font-semibold'>{title.rendered}</span>.
+            Todos los derechos reservados.
+          </p>
+          <p class='text-xs sm:text-sm text-gray-500 mt-2'>
+            Soluciones Integrales de Operación y Mantenimiento Eléctrico
+          </p>
+        </div>
+
+        <!-- Enlaces legales -->
+        <div
+          class='flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-6 text-sm'
+        >
+          <a
+            href='/politica-privacidad'
+            class='text-gray-400 hover:text-blue-400 transition-colors duration-200 text-center sm:text-left'
+          >
+            Política de Privacidad
+          </a>
+          <a
+            href='/terminos-condiciones'
+            class='text-gray-400 hover:text-blue-400 transition-colors duration-200 text-center sm:text-left'
+          >
+            Términos y Condiciones
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

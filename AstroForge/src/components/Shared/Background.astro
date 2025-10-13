@@ -1,0 +1,123 @@
+---
+import {slide1, slide2, slide3, slide4, slide5} from '@/assets/images'
+import { Picture } from 'astro:assets'
+
+
+/**
+ * Componente de fondo que maneja tres escenarios:
+ * 1. Slideshow automático con varias imágenes.
+ * 2. Imagen única optimizada con Picture.
+ * 3. Sin fondo - solo color.
+ * 
+ * Ejemplo de uso:
+ * <Background subtitle="Mi título" useSlideshow={true} overlayOpacity={40} />
+ * <Background subtitle="Mi título" bgImage="/mi-imagen.jpg" overlayOpacity={60} />
+ */
+interface Props {
+  titleHeader?: string // Título en el header (opcional)
+  subtitle?: string // Subtítulo opcional
+  bgImage?: string // Imagen individual opcional
+  useSlideshow?: boolean // Flag para usar slideshow
+  overlayOpacity?: number // Opacidad del overlay (0-100)
+}
+
+/**
+ * Props:
+ * - headerTitle: Título en el header (opcional).
+ * - subtitle: Subtítulo opcional.
+ * - bgImage: Imagen de fondo opcional.
+ * - useSlideshow: Flag para usar slideshow.
+ * - overlayOpacity: Opacidad del overlay (0-100).
+ */
+
+const {
+  titleHeader,
+  subtitle,
+  bgImage,
+  useSlideshow = false,
+  overlayOpacity = 10, // Valor por defecto 10%
+} = Astro.props
+
+// Debug: log de la opacidad
+console.log('Background component - overlayOpacity:', overlayOpacity)
+
+// Determinar qué tipo de fondo usar (prioridad: slideshow > imagen > ninguno)
+const backgroundType = useSlideshow ? 'slideshow' : bgImage ? 'image' : 'none'
+const slideshowImages = [slide1, slide2, slide3, slide4, slide5]
+
+// Calcular valores de opacidad
+const topOpacity = Math.min((overlayOpacity * 0.6) / 100, 1) 
+const middleOpacity = Math.min(overlayOpacity / 100, 1)
+const bottomOpacity = Math.min((overlayOpacity * 1.2) / 100, 1)
+---
+
+<div class="absolute inset-0 overflow-hidden">
+  {
+    backgroundType === 'slideshow' ? (
+      <!-- Slideshow automático con Picture elements optimizado -->
+      <div class="absolute inset-0 w-full h-full">
+        {slideshowImages.map((image, index) => (
+          <div
+            class={`slideshow-bg absolute inset-0 w-full h-full ${index === 0 ? 'active' : ''}`}
+            data-slide-index={index}
+          >
+            <Picture
+              src={image}
+              alt=""
+              formats={['avif', 'webp', 'jpg']}
+              widths={[640, 768, 1024, 1440, 1920]}               
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 100vw, (max-width: 1440px) 100vw, 100vw"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              class="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
+              style="position: absolute; inset: 0; min-height: 100%;"
+            />
+          </div>
+        ))}
+        <!-- Overlay para slideshow -->
+        <div 
+          class="absolute inset-0 z-10"
+          style={`background: linear-gradient(to bottom, 
+            rgba(3, 7, 18, ${topOpacity}) 0%, 
+            rgba(3, 7, 18, ${middleOpacity}) 50%, 
+            rgba(3, 7, 18, ${bottomOpacity}) 100%); 
+            pointer-events: none;`}
+          aria-hidden="true" 
+        />        
+      </div>
+    ) : backgroundType === 'image' && bgImage ? (
+      <!-- Imagen única optimizada -->
+      <div class="absolute inset-0 w-full h-full"
+      style={`background-image: url(${bgImage}); background-size: cover; background-position: center;`}      
+      aria-hidden="true">
+     <!--Background desde RestApi Wordpress --> 
+      </div>
+       <div 
+          class="absolute inset-0 z-10"
+          style={`background: linear-gradient(to bottom, 
+            rgba(3, 7, 18, ${topOpacity}) 0%, 
+            rgba(3, 7, 18, ${middleOpacity}) 50%, 
+            rgba(3, 7, 18, ${bottomOpacity}) 100%); 
+            pointer-events: none;`}
+          aria-hidden="true" 
+        />
+    ) : (
+      <!-- Sin fondo - solo color -->
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" />
+    )
+  }
+  
+  <!-- Debug info (solo en desarrollo) -->   
+  {import.meta.env.DEV && (
+    <div class="absolute top-4 right-4 bg-black/80 text-white p-3 rounded-lg text-sm z-50 font-mono">
+      <div class="text-green-400 font-bold">Background Debug</div>
+      <div>Type: {backgroundType}</div>
+      <div>Overlay: {overlayOpacity}%</div>
+      <div>Top: {(topOpacity * 100).toFixed(1)}%</div>
+      <div>Mid: {(middleOpacity * 100).toFixed(1)}%</div>
+      <div>Bot: {(bottomOpacity * 100).toFixed(1)}%</div>
+      <div class="mt-2 text-xs text-gray-300">
+        rgba(3,7,18,{middleOpacity.toFixed(3)})
+      </div>
+    </div>
+  )}
+</div>

@@ -1,0 +1,46 @@
+---
+/**
+ * Scroll to Top Button Component
+ * Muestra un botón que permite al usuario volver al inicio de la página.
+ * El botón aparece cuando el usuario ha desplazado hacia abajo una cierta cantidad.
+ * Incluye animaciones de engranaje que cambian según la dirección del scroll.
+ * Autor: Esteban Leonardo Soto @elsoprimeDev
+ */
+import {Settings} from '@lucide/astro'
+---
+
+<button
+  id='scrollToTopBtn'
+  class='scroll-top-button fixed bottom-6 right-6 p-4 bg-gradient-to-bl from-sky-400 to-blue-700 text-white rounded-full shadow-xl hover:shadow-2xl hover:from-orange-400 hover:to-orange-600 transition-all duration-300 opacity-0 pointer-events-none z-50 group'
+  aria-label='Volver al inicio'
+  title='Volver al inicio'
+>
+  <Settings
+    class='scroll-icon w-10 h-10 transition-transform duration-500 group-hover:scale-110'
+    stroke-width={2}
+  />
+</button>
+
+<script>
+  import {initScrollTop, reinitScrollTop} from '../../utils/scrollTop'
+
+  // Configuración del ScrollTop
+  const scrollTopConfig = {
+    threshold: 300,
+    buttonId: 'scrollToTopBtn'
+  }
+
+  // Inicializar el ScrollTop cuando el componente se monte
+  initScrollTop(scrollTopConfig)
+
+  // Manejar navegación SPA de Astro
+  // Re-inicializar cuando se carga una nueva página
+  document.addEventListener('astro:page-load', () => {
+    reinitScrollTop(scrollTopConfig)
+  })
+
+  // Limpiar al salir de la página (opcional, para evitar memory leaks)
+  document.addEventListener('astro:before-preparation', () => {
+    // El manager se limpia automáticamente en reinitScrollTop
+  })
+</script>

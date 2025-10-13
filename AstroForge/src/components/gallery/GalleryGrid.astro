@@ -1,0 +1,316 @@
+---
+import type {Gallery} from '@/types'
+import {Picture} from 'astro:assets'
+
+interface Props {
+  gallery: Gallery[]
+}
+
+const {gallery} = Astro.props
+
+// Helper function to get image data from gallery item
+function getImageData(item: Gallery) {
+  if (typeof item === 'string') {
+    // If it's a string URL, create a basic image object
+    return {
+      large: {
+        url: item,
+        width: 1024, // Default width
+        height: 576  // Default height
+      },
+      full: {
+        url: item,
+        width: 1536, // Default full width
+        height: 864  // Default full height
+      }
+    }
+  } else {
+    // If it's an object, return both large (for thumbnail) and full (for lightbox)
+    return {
+      large: item.large,
+      full: item.full
+    }
+  }
+}
+---
+
+<!-- Critical CSS inline for faster loading -->
+<style>
+  .gallery-slides {
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0); /* Hardware acceleration */
+  }
+  
+  .gallery-slide {
+    contain: layout style paint;
+  }
+  
+  .gallery-slide a {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9; /* Aspecto más natural para galería */
+    overflow: hidden;
+    border-radius: 0.375rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  
+  .gallery-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Cambiado a contain para no deformar */
+    object-position: center;
+    transition: transform 0.3s ease-in-out;
+    background: #f8f9fa; /* Fondo sutil para imágenes con transparencia */
+  }
+  
+  .gallery-slide a:hover img {
+    transform: scale(1.03); /* Reducido para mejor efecto con contain */
+  }
+  
+  .slider-btn {
+    will-change: background-color;
+    backdrop-filter: blur(4px);
+    transition: all 0.2s ease;
+  }
+  
+  .slider-btn:hover {
+    transform: scale(1.1);
+    background: rgba(0, 0, 0, 0.8) !important;
+  }
+  
+  .slider-indicator {
+    will-change: background-color;
+    transition: all 0.3s ease;
+  }
+  
+  /* Preload first slide for instant display */
+  .gallery-slide:first-child img {
+    content-visibility: auto;
+  }
+  
+  /* Ensure consistent sizing regardless of image dimensions */
+  .gallery-slide picture {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  
+
+</style>
+
+<div>
+  {
+    gallery && gallery.length > 0 && (
+      <div class='w-full'>
+        <h4 class='text-lg font-medium text-gray-700 mb-3'>Galería</h4>
+        <div class='gallery-slider-container relative'>
+          <!-- Slider wrapper -->
+          <div class='gallery-slider overflow-hidden rounded-lg'>
+            <div class='gallery-slides flex transition-transform duration-300 ease-in-out'>
+              {gallery.map((galleryItem, index) => {
+                const imageData = getImageData(galleryItem)
+                return (
+                  <div class='gallery-slide flex-shrink-0 w-full'>
+                    <a 
+                      href={imageData.full.url}
+                      data-pswp-width={imageData.full.width}
+                      data-pswp-height={imageData.full.height}
+                    >
+                      <Picture
+                        src={imageData.large.url}
+                        alt={`Galería de Imagen ${index + 1}`}
+                        width={imageData.large.width}
+                        height={imageData.large.height}
+                        formats={['avif', 'webp']}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                    </a>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          
+          <!-- Navigation buttons -->
+          {gallery.length > 1 && (
+            <>
+              <button 
+                class='slider-btn slider-prev absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-10'
+                aria-label='Imagen anterior'
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button 
+                class='slider-btn slider-next absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-10'
+                aria-label='Siguiente imagen'
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </>
+          )}
+          
+          <!-- Slide indicators -->
+          {gallery.length > 1 && (
+            <div class='slider-indicators flex justify-center space-x-2 mt-3'>
+              {gallery.map((_, indicatorIndex) => (
+                <button 
+                  class={`slider-indicator w-2 h-2 rounded-full transition-colors ${
+                    indicatorIndex === 0 ? 'bg-blue-600' : 'bg-gray-300'
+                  }`}
+                  data-slide={indicatorIndex}
+                  aria-label={`Ir a imagen ${indicatorIndex + 1}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  // Initialize PhotoSwipe immediately for instant availability
+  let lightboxInitialized = false
+  let PhotoSwipeLightbox: any = null
+
+  async function initLightbox() {
+    if (lightboxInitialized) return
+    
+    try {
+      const [{ default: PSLightbox }] = await Promise.all([
+        import('photoswipe/lightbox'),
+        import('photoswipe/style.css')
+      ])
+      
+      PhotoSwipeLightbox = PSLightbox
+      
+      const lightbox = new PhotoSwipeLightbox({
+        gallery: '.gallery-slider-container',
+        children: 'a',
+        pswpModule: () => import('photoswipe'),
+        preload: [1, 1],
+        closeOnVerticalDrag: true,
+        pinchToClose: true,
+        returnFocus: false
+      })
+      lightbox.init()
+      lightboxInitialized = true
+    } catch (error) {
+      console.warn('Error loading PhotoSwipe:', error)
+    }
+  }
+
+  // Optimized slider initialization - manual controls only
+  function initSliders() {
+    const sliders = document.querySelectorAll('.gallery-slider-container')
+    
+    sliders.forEach(sliderContainer => {
+      const slides = sliderContainer.querySelector('.gallery-slides') as HTMLElement
+      const slideElements = sliderContainer.querySelectorAll('.gallery-slide')
+      const prevBtn = sliderContainer.querySelector('.slider-prev')
+      const nextBtn = sliderContainer.querySelector('.slider-next')
+      const indicators = sliderContainer.querySelectorAll('.slider-indicator')
+      
+      if (!slides || slideElements.length <= 1) return
+      
+      let currentSlide = 0
+      const totalSlides = slideElements.length
+      
+      // Cache transform for better performance
+      function updateSlider() {
+        const translateX = -currentSlide * 100
+        slides.style.transform = `translateX(${translateX}%)`
+        
+        // Batch DOM updates for better performance
+        requestAnimationFrame(() => {
+          indicators.forEach((indicator, index) => {
+            indicator.classList.toggle('bg-blue-600', index === currentSlide)
+            indicator.classList.toggle('bg-gray-300', index !== currentSlide)
+          })
+        })
+      }
+      
+      function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides
+        updateSlider()
+      }
+      
+      function prevSlide() {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides
+        updateSlider()
+      }
+      
+      function goToSlide(index: number) {
+        currentSlide = index
+        updateSlider()
+      }
+      
+      // Event listeners with passive events for better performance
+      prevBtn?.addEventListener('click', prevSlide, { passive: true })
+      nextBtn?.addEventListener('click', nextSlide, { passive: true })
+      
+      indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => goToSlide(index), { passive: true })
+      })
+      
+      // Optimized touch support with throttling
+      let startX = 0
+      let isScrolling = false
+      
+      slides.addEventListener('touchstart', (e: Event) => {
+        const touchEvent = e as TouchEvent
+        startX = touchEvent.touches[0].clientX
+        isScrolling = false
+      }, { passive: true })
+      
+      slides.addEventListener('touchmove', (e: Event) => {
+        // Detect if user is scrolling vertically
+        const touchEvent = e as TouchEvent
+        const deltaY = Math.abs(touchEvent.touches[0].clientY - startX)
+        const deltaX = Math.abs(touchEvent.touches[0].clientX - startX)
+        
+        if (deltaY > deltaX) {
+          isScrolling = true
+        }
+      }, { passive: true })
+      
+      slides.addEventListener('touchend', (e: Event) => {
+        if (isScrolling) return
+        
+        const touchEvent = e as TouchEvent
+        const endX = touchEvent.changedTouches[0].clientX
+        const deltaX = startX - endX
+        
+        if (Math.abs(deltaX) > 75) { // Increased threshold for better UX
+          if (deltaX > 0) {
+            nextSlide()
+          } else {
+            prevSlide()
+          }
+        }
+      }, { passive: true })
+    })
+  }
+
+  // Initialize everything when DOM is ready
+  function initializeEverything() {
+    initSliders()
+    initLightbox() // Initialize immediately for instant response
+  }
+
+  // Check if DOM is already loaded, otherwise wait for it
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeEverything)
+  } else {
+    // DOM is already loaded, run immediately
+    initializeEverything()
+  }
+</script>

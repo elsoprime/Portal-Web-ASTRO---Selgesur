@@ -1,0 +1,33 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import SectionBlock from '@/components/clients/SectionBlock.astro'
+import {wordpressApi} from '@/api/wordpress'
+import {
+  ClientsPageSchema,
+  type Client,
+  type ClientsPageData
+} from '@/types/ClientsSchema'
+import TestimonialsBlock from '@/components/clients/TestimonialsBlock.astro'
+
+let data: ClientsPageData | null = null
+try {
+  const pageData = await wordpressApi.getClientsPage()
+  data = ClientsPageSchema.parse(pageData)
+  console.log('Datos de la página clientes cargados correctamente')
+} catch (error) {
+  console.error('Error al cargar los datos de la página clientes:', error)
+}
+---
+
+<Layout
+  title={data?.title?.rendered || 'Clientes'}
+  titleHeader={data?.acf?.title_header ||
+    'Somos un socio estratégico de las empresas líderes del sector energético'}
+  subtitle={data?.acf?.subtitle || ''}
+  bgImage={data?.featured_images?.full?.url}
+>
+  <!-- Bloque de la Sección de Acerca de nuestros Clientes -->
+  <SectionBlock data={data} />
+  <!-- Sección de testimonios -->
+  <TestimonialsBlock data={data} />
+</Layout>

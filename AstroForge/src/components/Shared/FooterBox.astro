@@ -1,0 +1,174 @@
+---
+import {footerContentData} from '@/data'
+import {
+  MapPin,
+  Clock,
+  Phone,
+  Smartphone,
+  Mail,
+  AlertTriangle
+} from '@lucide/astro'
+import {Image} from 'astro:assets'
+// Obtener datos del footer
+const {footer} = footerContentData
+const {acf} = footer
+
+// Estructura de datos para iterar las secciones del footer
+const footerSections = [
+  {
+    id: 'schedule',
+    title: 'Horarios de Atención',
+    className: 'sm:col-span-2 lg:col-span-1',
+    content: {
+      type: 'schedule',
+      hours: acf.hours
+    }
+  },
+  {
+    id: 'contact',
+    title: 'Contacto',
+    className: 'sm:col-span-1 lg:col-span-1',
+    content: {
+      type: 'contact',
+      contact: acf.contact
+    }
+  },
+  {
+    id: 'address',
+    title: 'Donde Estamos Ubicados',
+    className: 'sm:col-span-1 lg:col-span-1',
+    content: {
+      type: 'address',
+      location: acf.location
+    }
+  }
+]
+---
+
+{
+  footerSections.map(section => (
+    <div class={`space-y-4 ${section.className}`}>
+      <h3 class='text-lg sm:text-xl font-semibold text-white border-b border-blue-400/60 pb-3 mb-6 relative'>
+        {section.title}
+        <span class='absolute bottom-0 left-0 w-12 h-0.5 bg-blue-400' />
+      </h3>
+
+      {/* Horarios de atención */}
+      {section.content.type === 'schedule' && (
+        <div class='space-y-3 text-gray-300'>
+          <div class='space-y-4'>
+            <div class='flex items-start space-x-3'>
+              <Clock class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>
+                  Días laborales
+                </p>
+                <p class='text-sm text-gray-400'>
+                  {section.content.hours?.weekdays}
+                </p>
+              </div>
+            </div>
+            <div class='flex items-start space-x-3'>
+              <Clock class='w-5 h-5 text-orange-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>
+                  Sábados
+                </p>
+                <p class='text-sm text-gray-400'>
+                  {section.content.hours?.weekend}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Información de contacto */}
+      {section.content.type === 'contact' && (
+        <div class='space-y-3 text-gray-300'>
+          <div class='space-y-4'>
+            <div class='flex items-start space-x-3'>
+              <Phone class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>
+                  Teléfono
+                </p>
+                <a
+                  href={`tel:${section.content.contact?.phone}`}
+                  class='text-sm text-gray-300 hover:text-blue-400 transition-colors duration-200 inline-block'
+                >
+                  {section.content.contact?.phone}
+                </a>
+              </div>
+            </div>
+            <div class='flex items-start space-x-3'>
+              <Smartphone class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>Móvil</p>
+                <a
+                  href={`tel:${section.content.contact?.mobile}`}
+                  class='text-sm text-gray-300 hover:text-blue-400 transition-colors duration-200 inline-block'
+                >
+                  {section.content.contact?.mobile}
+                </a>
+              </div>
+            </div>
+            <div class='flex items-start space-x-3'>
+              <Mail class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>Email</p>
+                <a
+                  href={`mailto:${section.content.contact?.email}`}
+                  class='text-sm text-gray-300 hover:text-blue-400 transition-colors duration-200 break-words'
+                >
+                  {section.content.contact?.email}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dirección */}
+      {section.content.type === 'address' && (
+        <div class='space-y-3 text-gray-300'>
+          <div class='space-y-4'>
+            <div class='flex items-start space-x-3'>
+              <MapPin class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>
+                  Dirección
+                </p>
+                <p class='text-sm text-gray-300'>
+                  {section.content.location?.address}
+                </p>
+              </div>
+            </div>
+            <div class='flex items-start space-x-3'>
+              <MapPin class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>
+                  Región
+                </p>
+                <p class='text-sm text-gray-300'>
+                  {section.content.location?.region}
+                </p>
+              </div>
+            </div>
+            <div class='flex items-start space-x-3'>
+              <MapPin class='w-5 h-5 text-blue-400 mt-1 flex-shrink-0' />
+              <div>
+                <p class='text-sm sm:text-base font-medium text-white'>
+                  Ciudad
+                </p>
+                <p class='text-sm text-gray-300'>
+                  {section.content.location?.city}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  ))
+}
